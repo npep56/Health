@@ -1,0 +1,49 @@
+{
+  "_doc": "Copy to my-config.json (git-ignored) and list your own races by Strava activity id. Hand-kept facts the Strava summaries can't carry. 'races' lists all-out efforts the model may anchor on; anything not listed is training. Override distance/time with official results; 'stage_day' is the day of a multi-race challenge (Dopey: 1=5K, 2=10K, 3=half, 4=marathon); 'course_gain_ft' replaces GPS elevation where it is noise; 'quality' 0..1 says how close to all-out it was. 'effort_pct' turns a hard-but-not-all-out run into a race-equivalent time (0.97 = 3% faster if raced).",
+  "races": {
+    "1111111111": {
+      "label": "Example 5K",
+      "distance_mi": 3.107,
+      "time_s": 1500,
+      "quality": 1.0
+    },
+    "2222222222": {
+      "label": "Example challenge 5K (run easy)",
+      "quality": 0.0,
+      "note": "day 1, not raced"
+    },
+    "3333333333": {
+      "label": "Example challenge half (day 3)",
+      "distance_mi": 13.109,
+      "time_s": 6600,
+      "stage_day": 3,
+      "course_gain_ft": 200,
+      "quality": 1.0
+    },
+    "4444444444": {
+      "label": "Example challenge marathon (day 4)",
+      "distance_mi": 26.219,
+      "time_s": 15000,
+      "stage_day": 4,
+      "course_gain_ft": 250,
+      "quality": 1.0
+    },
+    "5555555555": {
+      "label": "Example hard long run",
+      "distance_mi": 13.1,
+      "time_s": 7000,
+      "effort_pct": 0.97,
+      "quality": 0.6
+    }
+  },
+  "goal_defaults": {
+    "name": "Example marathon",
+    "date": "2027-01-01",
+    "distance": "Marathon",
+    "goal_time": "4:00:00",
+    "stage_day": 0,
+    "temp_f": 55,
+    "dewpoint_f": 45,
+    "course_gain_ft": 200
+  }
+}
