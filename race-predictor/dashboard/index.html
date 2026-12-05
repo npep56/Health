@@ -1,0 +1,446 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.rp { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-variant-numeric: tabular-nums; }
+.rp-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.rp-lede { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; max-width: 60em; }
+.rp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.rp-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.rp-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.rp-goal { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-lg); margin-top: var(--cds-gap-md); }
+.rp-k { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.rp-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; }
+.rp-v.sm { font-size: var(--cds-font-size-heading); font-family: var(--font-anthropic-sans); font-weight: var(--cds-font-weight-medium); }
+.rp-ok { color: var(--color-ok); } .rp-bad { color: var(--color-bad); } .rp-warn { color: var(--color-warn); }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+.rp-chartbox { position: relative; min-height: 280px; }
+.rp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.rp-chartbox svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.rp-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
+.rp-tablewrap { overflow-x: auto; }
+.rp-table { width: 100%; border-collapse: collapse; }
+.rp-table th, .rp-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); }
+.rp-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+.rp-table td.n, .rp-table th.n { text-align: right; }
+.rp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+.rp-form label { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.rp-form input { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); }
+.rp-btn { font: inherit; cursor: pointer; color: var(--color-bg); background: var(--color-fg); border: 0; border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); }
+.rp-details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.rp-details p, .rp-details li { color: var(--color-fg-muted); max-width: 60em; }
+</style>
+
+<div class="rp">
+  <header id="top">
+    <h1 class="rp-title">Race Predictor — 5K to Marathon</h1>
+    <p class="rp-lede" data-draw="lede">—</p>
+  </header>
+
+  <section class="rp-card" id="goal">
+    <div class="rp-row">
+      <div>
+        <h2 class="rp-h">Goal race: <span data-draw="goal-name" data-source="goal" data-field="name" data-row="0">—</span></h2>
+        <p class="rp-sub"><span data-draw="goal-date" data-source="goal" data-field="date" data-row="0">—</span> · <span data-draw="goal-days" data-source="goal_projection" data-field="days_to_go" data-row="0">—</span> days to go · <span data-draw="goal-cond">—</span></p>
+      </div>
+    </div>
+    <div class="rp-goal">
+      <div><div class="rp-k">Projected on race day</div><div class="rp-v dash-skeleton" data-draw="goal-proj" data-source="goal_projection" data-field="projected_s" data-row="0"></div></div>
+      <div><div class="rp-k">Likely range</div><div class="rp-v sm dash-skeleton" data-draw="goal-range"></div></div>
+      <div><div class="rp-k">Goal time</div><div class="rp-v sm" data-draw="goal-time" data-source="goal" data-field="goal_time" data-row="0">—</div></div>
+      <div><div class="rp-k">Projected vs. goal</div><div class="rp-v sm dash-skeleton" data-draw="goal-gap" data-source="goal_projection" data-field="gap_s" data-row="0"></div></div>
+      <div><div class="rp-k">Goal pace</div><div class="rp-v sm" data-draw="goal-pace" data-source="goal_projection" data-field="goal_pace_s" data-row="0">—</div></div>
+    </div>
+    <details class="rp-details" id="goal-edit">
+      <summary>Change goal race</summary>
+      <form class="rp-form" id="goal-form">
+        <label>Race name<input name="race_name" required></label>
+        <label>Race date<input name="date" type="date" required></label>
+        <label>Distance<select class="dash-select" name="distance"><option>5K</option><option>10K</option><option>Half Marathon</option><option>Marathon</option></select></label>
+        <label>Goal time (h:mm:ss)<input name="goal_time" pattern="^\d{1,2}:\d{2}(:\d{2})?$" required></label>
+        <label>Challenge day (0 = stand-alone; Dopey marathon = 4)<input name="stage_day" type="number" min="0" max="4" step="1"></label>
+        <label>Expected start temp (°F)<input name="temp_f" type="number" step="1"></label>
+        <label>Expected dew point (°F)<input name="dewpoint_f" type="number" step="1"></label>
+        <label>Course climb (ft)<input name="course_gain_ft" type="number" min="0" step="10"></label>
+        <label>Day 1 (5K) plan pace (m:ss /mi)<input name="plan_day1_pace" pattern="^\d{1,2}:\d{2}$"></label>
+        <label>Day 2 (10K) plan pace (m:ss /mi)<input name="plan_day2_pace" pattern="^\d{1,2}:\d{2}$"></label>
+        <label>Day 3 (half) plan pace (m:ss /mi)<input name="plan_day3_pace" pattern="^\d{1,2}:\d{2}$"></label>
+        <label>Day 3 miles at marathon pace, at the end<input name="plan_day3_mp_miles" type="number" min="0" max="13" step="0.5"></label>
+        <label>Marathon pace (m:ss /mi)<input name="plan_mp_pace" pattern="^\d{1,2}:\d{2}$"></label>
+        <div><button class="rp-btn" type="submit">Save goal</button></div>
+      </form>
+      <p class="rp-sub" id="goal-unsaved" hidden>That wasn’t saved. Only editors of this dashboard can change the goal.</p>
+      <p class="rp-sub" id="goal-saved" hidden>Saved. The projection above now uses the new goal.</p>
+    </details>
+  </section>
+
+  <section class="rp-card" id="challenge">
+    <h2 class="rp-h">Challenge weekend, day by day</h2>
+    <p class="rp-sub">Your plan for each day beside what you could run all-out that day, in the goal race’s weather and climb. Holding back on days 1–3 lowers the day-4 fatigue: it runs from 1.5% (easy half) to 4.5% (half raced all-out).</p>
+    <div class="rp-tablewrap">
+      <table class="rp-table" data-source="challenge_days" data-row-key="day">
+        <thead><tr><th data-field="day">Day</th><th data-field="distance">Race</th><th class="n" data-field="plan_s">Your plan</th><th class="n" data-field="plan_pace_s">Plan pace /mi</th><th class="n" data-field="projected_s">All-out projection</th><th class="n" data-field="pace_s">All-out pace /mi</th><th class="n" data-field="held_back_pct">Plan vs. all-out</th><th class="n" data-field="fatigue_pct">Fatigue added</th></tr></thead>
+        <tbody data-draw="challenge-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="predictions">
+    <h2 class="rp-h">Fresh, flat, cool-day predictions</h2>
+    <p class="rp-sub">What you could run today on a flat course at 50°F with a 40°F dew point, rested. Change is since last Saturday’s update.</p>
+    <div class="rp-grid" data-draw="pred-cards" style="margin-top: var(--cds-gap-md)"></div>
+  </section>
+
+  <section class="rp-card" id="trend">
+    <div class="rp-row">
+      <h2 class="rp-h">How the prediction has moved, week by week</h2>
+      <select class="dash-select" data-draw="trend-pick" aria-label="Distance" data-source="history"></select>
+    </div>
+    <p class="rp-sub">Each point re-runs the model with only the data available that Saturday. Shaded band is the likely range. Lower is faster.</p>
+    <div class="rp-chartbox" data-draw="trend-chart" data-source="history"></div>
+  </section>
+
+  <section class="rp-card" id="inputs">
+    <h2 class="rp-h">What is driving it</h2>
+    <p class="rp-sub">Mileage, long run, fitness and fade feed the anchor model, one of the methods blended below.</p>
+    <div class="rp-goal">
+      <div><div class="rp-k">Weekly miles (8-week avg)</div><div class="rp-v sm" data-draw="s-vol" data-source="state" data-field="value" data-where="metric=weekly_miles_8wk">—</div></div>
+      <div><div class="rp-k">Longest run (last 10 weeks)</div><div class="rp-v sm" data-draw="s-long" data-source="state" data-field="value" data-where="metric=longest_run_10wk">—</div></div>
+      <div><div class="rp-k">Fitness index (pace at a set heart-rate load)</div><div class="rp-v sm" data-draw="s-fit" data-source="state" data-field="value" data-where="metric=fitness_index_s_per_mi">—</div></div>
+      <div><div class="rp-k">Your fade, 5K → half</div><div class="rp-v sm" data-draw="s-b" data-source="state" data-field="value" data-where="metric=exponent">—</div></div>
+      <div><div class="rp-k">Your fade, half → marathon</div><div class="rp-v sm" data-draw="s-bl" data-source="state" data-field="value" data-where="metric=exponent_long">—</div></div>
+    </div>
+    <h3 class="rp-h" style="margin-top: var(--cds-gap-lg)">Four methods, blended</h3>
+    <p class="rp-sub">Each method’s fresh, flat, cool prediction, corrected by how far off it was on your own past races, then blended with more weight on the methods that called your races best.</p>
+    <div class="rp-tablewrap">
+      <table class="rp-table" data-source="methods" data-row-key="distance,method">
+        <thead><tr><th data-field="distance">Distance</th><th data-field="method">Method</th><th class="n" data-field="raw_s">Its prediction</th><th class="n" data-field="bias_pct">Your correction</th><th class="n" data-field="calibrated_s">Corrected</th><th class="n" data-field="weight_pct">Weight</th></tr></thead>
+        <tbody data-draw="method-rows"></tbody>
+      </table>
+    </div>
+    <h3 class="rp-h" style="margin-top: var(--cds-gap-lg)">Races the model anchors on</h3>
+    <div class="rp-tablewrap">
+      <table class="rp-table" data-source="anchors" data-row-key="label">
+        <thead><tr><th data-field="label">Race</th><th data-field="date">Date</th><th class="n" data-field="time_s">Actual</th><th class="n" data-field="neutral_s">Flat, cool, fresh equivalent</th><th class="n" data-field="fitness_ratio">Fitness since</th><th class="n" data-field="weight">Weight</th></tr></thead>
+        <tbody data-draw="anchor-rows"></tbody>
+      </table>
+    </div>
+    <h3 class="rp-h" style="margin-top: var(--cds-gap-lg)">How well it would have called past races</h3>
+    <p class="rp-sub">Each race predicted using only data from before it, with that day’s weather, climb and challenge fatigue.</p>
+    <div class="rp-tablewrap">
+      <table class="rp-table" data-source="backtest" data-row-key="race">
+        <thead><tr><th data-field="race">Race</th><th data-field="date">Date</th><th class="n" data-field="actual_s">Actual</th><th class="n" data-field="predicted_s">Model said</th><th class="n" data-field="error_pct">Miss</th></tr></thead>
+        <tbody data-draw="bt-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="rp-details" id="method">
+    <summary>How the prediction works (not Strava’s)</summary>
+    <ul>
+      <li><b>Anchors.</b> Only all-out races (plus hard efforts counted at a discount) from the last 400 days. Each is first converted to a flat, 50°F, rested equivalent: heat cost from temperature plus dew point, about 0.2 s per foot of climb, and challenge-day fatigue.</li>
+      <li><b>Your own fade.</b> Times are scaled between distances with two exponents fitted to your races: one from 5K to the half, and a steeper one from the half to the marathon, each pulled toward typical values when the data is thin.</li>
+      <li><b>Fitness since.</b> Every outdoor run of 3+ miles gives a point of pace against Strava Relative Effort per hour (a heart-rate load). The pace you hold at a fixed load in the last 6 weeks, against the 6 weeks before each race, moves that race up or down, capped at 6%.</li>
+      <li><b>Endurance.</b> For the half and marathon, 8-week mileage under 45 and a longest run under 20 miles add time, compared with where you were before each anchor race.</li>
+      <li><b>Blend of anchors.</b> Anchors are averaged with weights for recency (120-day half-life), effort, and how close the distance is.</li>
+      <li><b>Four methods, one answer.</b> The anchor model above is blended with three published predictors: Riegel’s formula with the distance-varying exponent Vickers &amp; Vertosick (2016) found fits recreational runners (1.06 to 10K, 1.07 half, 1.08 marathon); Tanda’s (2011) marathon formula from 8 weeks of weekly mileage and average training pace; and critical speed from your fastest 1K, mile, 2-mile and 5K efforts of the last 120 days (Smyth &amp; Muniz-Pumares 2020), with marathon pace at 79–93% of it depending on finish time. Each is re-run as of the day before each of your past races; its average miss becomes a personal correction (shrunk toward zero while there are few races), and its consistency sets its weight. The range adds the methods’ disagreement to their combined error.</li>
+      <li><b>Dopey fatigue.</b> Day 3 adds 1%. Day 4 adds 4.5% after a half raced all-out: calibrated on a past challenge where every method called the day-4 marathon 5–9% too fast. With an easier half it scales down to 1.5% for a half run 20% or more slower than all-out; your plan sets where it falls. That scale is an estimate, not yet checked against a race.</li>
+      <li><b>Updates.</b> Re-run every Saturday at 11:00 a.m. Eastern from your Strava runs.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.rpFmt = function (s) {
+  if (s == null || isNaN(s)) return '—';
+  s = Math.round(Math.abs(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+};
+window.rpDate = d3.utcFormat('%a %b %-d, %Y');
+window.rpDay = (s) => new Date(s + 'T00:00:00Z');
+
+dash.calc('goal_projection', {
+  title: 'Goal race projection',
+  description: 'Fresh prediction for the goal distance, with the goal race weather, course climb and challenge-day fatigue added (same formulas as the model).',
+  inputs: ['predictions', 'goal'],
+  fn: (predictions, goal) => {
+    const g = goal[0];
+    if (!g) return [];
+    const p = predictions.find((r) => r.distance === g.distance);
+    if (!p) return [];
+    const heat = (t, dp, d) => {
+      if (t == null || dp == null || t === '' || dp === '') return 0;
+      const s = Number(t) + Number(dp);
+      const pts = [[100, 0], [110, 0.005], [120, 0.010], [130, 0.020], [140, 0.030], [150, 0.045], [160, 0.065], [180, 0.10]];
+      let base = s <= 100 ? 0 : 0.10;
+      for (let i = 1; i < pts.length && s > 100; i++) if (s <= pts[i][0]) { base = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (s - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); break; }
+      return base * Math.pow(d / 13.109, 0.2);
+    };
+    const pace = (v) => { const q = String(v || '').split(':').map(Number); return q.length === 2 && !q.some(isNaN) ? q[0] * 60 + q[1] : null; };
+    let fat = {1: 0, 2: 0.005, 3: 0.010, 4: 0.045}[Number(g.stage_day) || 1] || 0;
+    const half = predictions.find((r) => r.distance === 'Half Marathon');
+    const hp = pace(g.plan_day3_pace), mpp = pace(g.plan_mp_pace) || hp, mpMi = Number(g.plan_day3_mp_miles) || 0;
+    if (Number(g.stage_day) === 4 && half && hp) {
+      const planned = (13.109 - mpMi) * hp + mpMi * mpp;
+      const racing = half.predicted_s * (1 + heat(g.temp_f, g.dewpoint_f, 13.109)) * 1.01 + 0.20 * (Number(g.course_gain_ft) || 0) * 0.5;
+      const intensity = Math.min(1, Math.max(0, (racing / planned - 0.80) / 0.20));
+      fat = 0.015 + 0.030 * intensity;
+    }
+    const f = (1 + heat(g.temp_f, g.dewpoint_f, p.distance_mi)) * (1 + fat);
+    const hill = 0.20 * (Number(g.course_gain_ft) || 0);
+    const proj = p.predicted_s * f + hill;
+    const parts = String(g.goal_time || '').split(':').map(Number);
+    const goalS = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts.length === 2 ? parts[0] * 60 + parts[1] : null;
+    const days = Math.ceil((Date.parse(g.date + 'T00:00:00') - Date.now()) / 86400000);
+    return [{
+      distance: g.distance, projected_s: Math.round(proj), low_s: Math.round(p.low_s * f + hill), high_s: Math.round(p.high_s * f + hill),
+      goal_s: goalS, gap_s: goalS == null ? null : Math.round(proj - goalS),
+      goal_pace_s: goalS == null ? null : Math.round(goalS / p.distance_mi), projected_pace_s: Math.round(proj / p.distance_mi),
+      days_to_go: days, fatigue_pct: Math.round(fat * 1000) / 10,
+    }];
+  },
+});
+
+dash.calc('challenge_days', {
+  title: 'Challenge weekend projections',
+  description: 'Fresh predictions for 5K, 10K, half and marathon on challenge days 1-4, with the goal race weather and climb and each day’s fatigue.',
+  inputs: ['predictions', 'goal'],
+  fn: (predictions, goal) => {
+    const g = goal[0] || {};
+    const heat = (t, dp, d) => {
+      if (t == null || dp == null || t === '' || dp === '') return 0;
+      const s = Number(t) + Number(dp);
+      const pts = [[100, 0], [110, 0.005], [120, 0.010], [130, 0.020], [140, 0.030], [150, 0.045], [160, 0.065], [180, 0.10]];
+      let base = s <= 100 ? 0 : 0.10;
+      for (let i = 1; i < pts.length && s > 100; i++) if (s <= pts[i][0]) { base = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (s - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); break; }
+      return base * Math.pow(d / 13.109, 0.2);
+    };
+    const fat = {1: 0, 2: 0.005, 3: 0.010, 4: 0.045};
+    const order = ['5K', '10K', 'Half Marathon', 'Marathon'];
+    const climb = Number(g.course_gain_ft) || 0;
+    const pace = (v) => { const q = String(v || '').split(':').map(Number); return q.length === 2 && !q.some(isNaN) ? q[0] * 60 + q[1] : null; };
+    const mpp = pace(g.plan_mp_pace), mpMi = Number(g.plan_day3_mp_miles) || 0;
+    const planPace = [pace(g.plan_day1_pace), pace(g.plan_day2_pace), pace(g.plan_day3_pace), mpp];
+    const rows = order.map((name, i) => {
+      const p = predictions.find((r) => r.distance === name);
+      if (!p) return null;
+      const share = name === 'Marathon' ? 1 : p.distance_mi / 26.219;
+      const t = p.predicted_s * (1 + heat(g.temp_f, g.dewpoint_f, p.distance_mi)) * (1 + fat[i + 1]) + 0.20 * climb * share;
+      const pp = planPace[i];
+      const plan = !pp ? null : i === 2 ? (p.distance_mi - mpMi) * pp + mpMi * (mpp || pp) : pp * p.distance_mi;
+      return {day: i + 1, distance: name, distance_mi: p.distance_mi, base_s: t, projected_s: Math.round(t), pace_s: Math.round(t / p.distance_mi),
+        fatigue_pct: fat[i + 1] * 100, plan_s: plan == null ? null : Math.round(plan), plan_pace_s: plan == null ? null : Math.round(plan / p.distance_mi)};
+    }).filter(Boolean);
+    const d3 = rows.find((r) => r.day === 3), d4 = rows.find((r) => r.day === 4);
+    if (d3 && d4 && d3.plan_s) {
+      const intensity = Math.min(1, Math.max(0, (d3.projected_s / d3.plan_s - 0.80) / 0.20));
+      const f4 = 0.015 + 0.030 * intensity;
+      const t4 = (d4.base_s - 0.20 * climb) / 1.045 * (1 + f4) + 0.20 * climb;
+      d4.projected_s = Math.round(t4); d4.pace_s = Math.round(t4 / d4.distance_mi); d4.fatigue_pct = Math.round(f4 * 1000) / 10;
+    }
+    return rows.map((r) => ({day: r.day, distance: r.distance, plan_s: r.plan_s, plan_pace_s: r.plan_pace_s, projected_s: r.projected_s, pace_s: r.pace_s,
+      held_back_pct: r.plan_s ? Math.round((r.plan_s / r.projected_s - 1) * 1000) / 10 : null, fatigue_pct: r.fatigue_pct}));
+  },
+});
+
+dash.calc('weekly_change', {
+  title: 'Change since last week',
+  description: 'Latest prediction minus the one from the week before, per distance (negative = faster).',
+  inputs: ['history'],
+  fn: (history) => {
+    const weeks = [...new Set(history.map((r) => r.week))].sort();
+    const last = weeks[weeks.length - 1], prev = weeks[weeks.length - 2];
+    return ['5K', '10K', 'Half Marathon', 'Marathon'].map((d) => {
+      const a = history.find((r) => r.week === last && r.distance === d);
+      const b = history.find((r) => r.week === prev && r.distance === d);
+      return {distance: d, change_s: a && b ? a.predicted_s - b.predicted_s : null};
+    });
+  },
+});
+</script>
+
+<script>
+(function () {
+  const fmt = window.rpFmt;
+  const ok = (id) => dash.data(id).status === 'ok';
+  const unskel = (el, id) => { if (dash.data(id).status !== 'loading') el.classList.remove('dash-skeleton'); };
+
+  dash.draw('lede', (el) => {
+    const gp = dash.data('goal_projection'), g = dash.data('goal'), p = dash.data('predictions');
+    if (gp.status !== 'ok' || !gp.data || !gp.data[0] || g.status !== 'ok' || p.status !== 'ok') { el.textContent = '—'; return; }
+    const r = gp.data[0], goal = g.data[0], m = p.data.find((x) => x.distance === 'Marathon');
+    const fresh = m ? 'Fresh marathon fitness is about ' + fmt(m.predicted_s) + '. ' : '';
+    let verdict = '';
+    if (r.gap_s != null) verdict = r.gap_s <= 0 ? ', ' + fmt(-r.gap_s) + ' inside your ' + goal.goal_time + ' goal.' : ', ' + fmt(r.gap_s) + ' slower than your ' + goal.goal_time + ' goal.';
+    el.textContent = fresh + 'For ' + goal.name + ' the model projects ' + fmt(r.projected_s) + (verdict || '.');
+  });
+
+  dash.draw('goal-name', (el) => { const g = dash.data('goal'); el.textContent = ok('goal') && g.data[0] ? g.data[0].name : '—'; });
+  dash.draw('goal-date', (el) => { const g = dash.data('goal'); el.textContent = ok('goal') && g.data[0] ? window.rpDate(window.rpDay(g.data[0].date)) : '—'; });
+  dash.draw('goal-days', (el) => { const c = dash.data('goal_projection'); el.textContent = c.status === 'ok' && c.data && c.data[0] ? String(c.data[0].days_to_go) : '—'; });
+  dash.draw('goal-cond', (el) => {
+    const g = dash.data('goal'); const r = ok('goal') && g.data[0];
+    if (!r) { el.textContent = '—'; return; }
+    const gp = dash.data('goal_projection'); const gr = gp.status === 'ok' && gp.data && gp.data[0];
+    const day = Number(r.stage_day) > 0 ? 'challenge day ' + r.stage_day + (gr ? ' (+' + gr.fatigue_pct.toFixed(1) + '% fatigue from your plan)' : '') + ', ' : '';
+    el.textContent = day + r.temp_f + '°F, dew point ' + r.dewpoint_f + '°F, ' + r.course_gain_ft + ' ft climb';
+  });
+  dash.draw('goal-proj', (el) => { const c = dash.data('goal_projection'); unskel(el, 'goal_projection'); el.textContent = c.status === 'ok' && c.data && c.data[0] ? fmt(c.data[0].projected_s) : '—'; });
+  dash.draw('goal-range', (el) => { const c = dash.data('goal_projection'); unskel(el, 'goal_projection'); el.textContent = c.status === 'ok' && c.data && c.data[0] ? fmt(c.data[0].low_s) + ' – ' + fmt(c.data[0].high_s) : '—'; });
+  dash.draw('goal-time', (el) => { const g = dash.data('goal'); el.textContent = ok('goal') && g.data[0] ? g.data[0].goal_time : '—'; });
+  dash.draw('goal-pace', (el) => { const c = dash.data('goal_projection'); el.textContent = c.status === 'ok' && c.data && c.data[0] && c.data[0].goal_pace_s ? fmt(c.data[0].goal_pace_s) + ' /mi' : '—'; });
+  dash.draw('goal-gap', (el) => {
+    const c = dash.data('goal_projection'); unskel(el, 'goal_projection');
+    el.classList.remove('rp-ok', 'rp-bad');
+    if (c.status !== 'ok' || !c.data || !c.data[0] || c.data[0].gap_s == null) { el.textContent = '—'; return; }
+    const g = c.data[0].gap_s;
+    el.textContent = (g <= 0 ? fmt(-g) + ' under' : fmt(g) + ' over');
+    el.classList.add(g <= 0 ? 'rp-ok' : 'rp-bad');
+  });
+
+  dash.draw('challenge-rows', (tb) => {
+    const c = dash.data('challenge_days');
+    tb.replaceChildren();
+    if (c.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Couldn’t load the predictions.'; return; }
+    (c.status === 'ok' && c.data ? c.data : []).forEach((r) => {
+      const tr = tb.insertRow(); tr.dataset.key = String(r.day);
+      const hb = r.held_back_pct == null ? '—' : r.held_back_pct >= 0 ? r.held_back_pct.toFixed(1) + '% easier' : Math.abs(r.held_back_pct).toFixed(1) + '% faster';
+      [String(r.day), r.distance, r.plan_s ? fmt(r.plan_s) : '—', r.plan_pace_s ? fmt(r.plan_pace_s) : '—', fmt(r.projected_s), fmt(r.pace_s), hb, '+' + r.fatigue_pct.toFixed(1) + '%']
+        .forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i > 1) td.className = 'n'; if (i === 6 && r.held_back_pct != null && r.held_back_pct < 0) td.classList.add('rp-bad'); });
+    });
+  });
+
+  dash.draw('pred-cards', (el) => {
+    const p = dash.data('predictions'), wc = dash.data('weekly_change');
+    el.replaceChildren();
+    if (p.status === 'error') { el.textContent = 'Couldn’t load the predictions.'; return; }
+    if (p.status !== 'ok') { el.textContent = '—'; return; }
+    p.data.forEach((r) => {
+      const card = el.appendChild(document.createElement('div')); card.className = 'rp-card';
+      const k = card.appendChild(document.createElement('div')); k.className = 'rp-k'; k.textContent = r.distance;
+      const v = card.appendChild(document.createElement('div')); v.className = 'rp-v';
+      v.dataset.source = 'predictions'; v.dataset.field = 'predicted_s'; v.dataset.where = 'distance=' + encodeURIComponent(r.distance);
+      v.textContent = fmt(r.predicted_s);
+      const pace = card.appendChild(document.createElement('div')); pace.className = 'rp-sub';
+      pace.textContent = fmt(r.pace_s_per_mi) + ' /mi · range ' + fmt(r.low_s) + '–' + fmt(r.high_s);
+      const ch = (wc.status === 'ok' && wc.data ? wc.data : []).find((x) => x.distance === r.distance);
+      const c = card.appendChild(document.createElement('div')); c.className = 'rp-sub';
+      if (ch && ch.change_s != null) {
+        const span = c.appendChild(document.createElement('span'));
+        span.dataset.source = 'weekly_change'; span.dataset.field = 'change_s'; span.dataset.where = 'distance=' + encodeURIComponent(r.distance);
+        span.textContent = ch.change_s === 0 ? 'no change' : (ch.change_s < 0 ? '−' : '+') + fmt(ch.change_s);
+        span.className = ch.change_s < 0 ? 'rp-ok' : ch.change_s > 0 ? 'rp-bad' : '';
+        c.appendChild(document.createTextNode(' vs. last week'));
+      } else c.textContent = '—';
+    });
+  });
+
+  dash.draw('trend-pick', (sel) => {
+    const g = dash.data('goal');
+    const def = ok('goal') && g.data[0] ? g.data[0].distance : 'Marathon';
+    if (!sel.options.length) sel.replaceChildren(...['5K', '10K', 'Half Marathon', 'Marathon'].map((d) => new Option(d, d)));
+    sel.value = window.rpTrendPick || def;
+    sel.onchange = () => { window.rpTrendPick = sel.value; dash.draw('trend-chart'); };
+  });
+
+  dash.draw('trend-chart', (el) => {
+    const h = dash.data('history');
+    el.replaceChildren();
+    if (h.status === 'error') { el.textContent = 'Couldn’t load the weekly history.'; return; }
+    if (h.status !== 'ok') { el.textContent = '—'; return; }
+    const g = dash.data('goal');
+    const pick = window.rpTrendPick || (ok('goal') && g.data[0] ? g.data[0].distance : 'Marathon');
+    const rows = h.data.filter((r) => r.distance === pick).map((r) => ({...r, d: window.rpDay(r.week)}));
+    if (!rows.length) { el.textContent = 'No history for ' + pick + ' yet.'; return; }
+    const W = el.clientWidth || 600, H = 280;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Weekly predicted ' + pick + ' time over the last ' + rows.length + ' weeks, with likely range');
+    const yLab = svg.append('text').text(fmt(d3.max(rows, (r) => r.high_s)));
+    const ml = Math.ceil(yLab.node().getComputedTextLength()) + 12; yLab.remove();
+    const m = {t: 12, r: 16, b: 28, l: ml};
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([d3.min(rows, (r) => r.low_s), d3.max(rows, (r) => r.high_s)]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%b %-d')))
+      .call((a) => a.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fmt).tickSize(-(W - m.l - m.r)))
+      .call((a) => { a.select('.domain').remove(); a.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
+    svg.append('path').datum(rows).attr('d', d3.area().x((r) => x(r.d)).y0((r) => y(r.low_s)).y1((r) => y(r.high_s)))
+      .style('fill', dash.colors[0]).style('opacity', 0.15);
+    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r.predicted_s)))
+      .style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
+    svg.selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.predicted_s)).attr('r', 3).style('fill', dash.colors[0]);
+    const tip = d3.select(el).append('div').attr('class', 'rp-tip').style('display', 'none');
+    svg.on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const r = rows.reduce((a, b) => Math.abs(x(b.d) - px) < Math.abs(x(a.d) - px) ? b : a);
+      tip.style('display', null).text(d3.utcFormat('%b %-d')(r.d) + ': ' + fmt(r.predicted_s) + ' (' + fmt(r.low_s) + '–' + fmt(r.high_s) + ') · ' + r.weekly_miles_8wk + ' mi/wk');
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(Math.max(0, x(r.d) - tw / 2), W - tw) + 'px').style('top', Math.max(0, y(r.predicted_s) - 40) + 'px');
+    }).on('pointerleave', () => tip.style('display', 'none'));
+  });
+
+  const stat = (name, metric, f) => dash.draw(name, (el) => {
+    const s = dash.data('state'); const r = ok('state') && s.data.find((x) => x.metric === metric);
+    el.textContent = r && r.value != null ? f(r.value) : '—';
+  });
+  stat('s-vol', 'weekly_miles_8wk', (v) => v + ' mi');
+  stat('s-long', 'longest_run_10wk', (v) => v + ' mi');
+  stat('s-fit', 'fitness_index_s_per_mi', (v) => fmt(v) + ' /mi');
+  stat('s-b', 'exponent', (v) => String(v));
+  stat('s-bl', 'exponent_long', (v) => String(v));
+
+  const table = (name, id, cols) => dash.draw(name, (tb) => {
+    const t = dash.data(id); tb.replaceChildren();
+    if (t.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.textContent = 'Couldn’t load this table.'; return; }
+    (t.status === 'ok' ? t.data : []).forEach((r) => {
+      const tr = tb.insertRow();
+      cols.forEach(([f, n]) => { const td = tr.insertCell(); td.textContent = f(r); if (n) td.className = 'n'; });
+    });
+  });
+  table('anchor-rows', 'anchors', [[(r) => r.label], [(r) => window.rpDate(window.rpDay(r.date))], [(r) => fmt(r.time_s), 1], [(r) => fmt(r.neutral_s), 1],
+    [(r) => { const p = (1 - r.fitness_ratio) * 100; return Math.abs(p) < 0.05 ? 'same' : (p > 0 ? 'fitter ' : 'slower ') + Math.abs(p).toFixed(1) + '%'; }, 1], [(r) => r.weight.toFixed(2), 1]]);
+  dash.draw('method-rows', (tb) => {
+    const t = dash.data('methods'); tb.replaceChildren();
+    if (t.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.textContent = 'Couldn’t load this table.'; return; }
+    (t.status === 'ok' ? t.data : []).forEach((r) => {
+      const tr = tb.insertRow(); tr.dataset.key = encodeURIComponent(r.distance) + ',' + encodeURIComponent(r.method);
+      [r.distance, r.method, fmt(r.raw_s), (r.bias_pct > 0 ? '+' : '') + r.bias_pct.toFixed(1) + '%', fmt(r.calibrated_s), r.weight_pct == null ? '—' : r.weight_pct.toFixed(0) + '%']
+        .forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i > 1) td.className = 'n'; });
+    });
+  });
+  table('bt-rows', 'backtest', [[(r) => r.race], [(r) => window.rpDate(window.rpDay(r.date))], [(r) => fmt(r.actual_s), 1], [(r) => fmt(r.predicted_s), 1],
+    [(r) => (r.error_pct > 0 ? 'too slow by ' : 'too fast by ') + Math.abs(r.error_pct).toFixed(1) + '%', 1]]);
+
+  let filledFrom = null;
+  dash.onData(() => {
+    const g = dash.data('goal');
+    const r = ok('goal') && g.data[0];
+    document.querySelectorAll('#goal-form').forEach((f) => {
+      if (!r || f.contains(document.activeElement) || filledFrom === (r.updated_at || 'x')) return;
+      filledFrom = r.updated_at || 'x';
+      f.elements.race_name.value = r.name || ''; f.elements.date.value = r.date || ''; f.elements.distance.value = r.distance || 'Marathon';
+      f.elements.goal_time.value = r.goal_time || ''; f.elements.stage_day.value = r.stage_day ?? 0;
+      f.elements.temp_f.value = r.temp_f ?? ''; f.elements.dewpoint_f.value = r.dewpoint_f ?? ''; f.elements.course_gain_ft.value = r.course_gain_ft ?? 0;
+      f.elements.plan_day1_pace.value = r.plan_day1_pace || ''; f.elements.plan_day2_pace.value = r.plan_day2_pace || ''; f.elements.plan_day3_pace.value = r.plan_day3_pace || '';
+      f.elements.plan_day3_mp_miles.value = r.plan_day3_mp_miles ?? ''; f.elements.plan_mp_pace.value = r.plan_mp_pace || '';
+    });
+  });
+  document.querySelectorAll('#goal-form').forEach((f) => f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const e = f.elements;
+    const row = {
+      name: e.race_name.value.trim(), date: e.date.value, distance: e.distance.value, goal_time: e.goal_time.value.trim(),
+      stage_day: Number(e.stage_day.value) || 0, temp_f: e.temp_f.value === '' ? null : Number(e.temp_f.value),
+      dewpoint_f: e.dewpoint_f.value === '' ? null : Number(e.dewpoint_f.value), course_gain_ft: Number(e.course_gain_ft.value) || 0,
+      plan_day1_pace: e.plan_day1_pace.value.trim() || null, plan_day2_pace: e.plan_day2_pace.value.trim() || null,
+      plan_day3_pace: e.plan_day3_pace.value.trim() || null, plan_day3_mp_miles: e.plan_day3_mp_miles.value === '' ? 0 : Number(e.plan_day3_mp_miles.value),
+      plan_mp_pace: e.plan_mp_pace.value.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+    let saved = true;
+    try { const db = await claude.use('db'); await db.doc('data/goal').set(row); } catch { saved = false; }
+    document.querySelectorAll('#goal-unsaved').forEach((p) => { p.hidden = saved; });
+    document.querySelectorAll('#goal-saved').forEach((p) => { p.hidden = !saved; });
+  }));
+})();
+</script>
