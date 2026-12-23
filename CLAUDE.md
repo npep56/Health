@@ -10,11 +10,13 @@ Oura Ring recovery (through the Freddy - Oura connector) and a training plan. Se
 - `datasets/*.json`: source definitions (`datasets/<id>` docs). `_dash_meta.json` is `dash/meta`.
 - `scheduled-task.md`: daily prompt that saves Freddy's last 7 days into the `oura_history` file.
 - `samples/`: example plan CSV and empty history. `test/`: offline harness with synthetic data.
+- `race-predictor/`: a separate dashboard with its own model, README and tests.
 
 ## Working rules
 - Run the tests after any change to `index.html`:
   `npm install --prefix test d3@7.9.0 playwright`, then `python3 test/build.py && node test/run.js`
   (expect `NO ERRORS`; also try scenarios `race_passed`, `no_focus`, `freddy_error`, `no_oura`).
+- After any change in `race-predictor/`, run both tests listed in its README.
 - Keep thresholds in `T` only; any text that mentions one is drawn from `T`.
 - Freddy answers `query_metrics` in plain text; the `freddy_oura` loader and `scheduled-task.md`
   must parse it the same way. Change both together.
