@@ -562,6 +562,8 @@ dash.calc('race', {
   /* The palette's 4th color is amber, which here means "watch", so violet stands in for it. */
   const [blue, orange, teal, amber, , , violet = amber] = dash.colors;
   for (const el of all('.hb')) [blue, orange, teal, violet].forEach((c, i) => el.style.setProperty(`--c${i}`, c));
+  const range = () => dash.params().range ?? 42;
+  /* onData runs straight away, so everything it uses is defined above it. */
   dash.onData(() => {
     const today = score(kpi('today')?.current);
     for (const el of all('#today')) setStatus(el, today);
@@ -570,7 +572,6 @@ dash.calc('race', {
     for (const el of all('[data-after]')) setStatus(el, score(rowsOf('recovery').find((r) => r.group === el.dataset.after)?.avg_next));
     for (const el of all('[data-range]')) el.setAttribute('aria-pressed', +el.dataset.range === range());
   });
-  const range = () => dash.params().range ?? 42;
   for (const el of all('[data-range]')) el.addEventListener('click', () => dash.setParams({ range: +el.dataset.range }));
 
   /* ---- Words and numbers ---- */

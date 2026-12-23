@@ -91,5 +91,6 @@ html = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport
 <script src="node_modules/d3/dist/d3.min.js"></script><script src="mock.js"></script></head><body><div id="dash-root">
 {page}
 </div><script>window.__fixtures = {json.dumps(fx).replace("</", "<" + chr(92) + "/")};</script></body></html>"""
-open(os.path.join(HERE, "test.html"), "w").write(html)
-print("wrote test/test.html", f"({sc or 'normal'})")
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "test.html")
+open(out, "w").write(html)
+print("wrote", out, f"({sc or 'normal'})")

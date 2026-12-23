@@ -3,6 +3,7 @@
 // Prints NO ERRORS when clean. Usage: node test/run.js [screenshot-prefix]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const shots = process.argv[2];
 
@@ -57,13 +58,15 @@ async function details(page, fail) {
 
 (async () => {
   const browser = await chromium.launch(), errors = [];
-  for (const [scenario, allow] of Object.entries(SCENARIOS)) {
-    execFileSync('python3', [path.join(__dirname, 'build.py'), scenario]);
+  const check = async ([scenario, allow]) => {
+    const file = path.join(__dirname, `test-${scenario}.html`);
+    execFileSync('python3', [path.join(__dirname, 'build.py'), scenario, file]);
     for (const width of [1200, 720, 380]) {
       const fail = (message) => errors.push(`${scenario} at ${width}px: ${message}`);
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      page.on('pageerror', (e) => fail(e.message));
-      await page.goto('file://' + path.join(__dirname, 'test.html'));
+      page.setDefaultTimeout(4000);
+      page.on('pageerror', (e) => fail(`the script stopped: ${e.message}`));
+      await page.goto('file://' + file);
       (await page.evaluate(() => window.__run(window.__fixtures))).filter((e) => !allow.error?.test(e)).forEach(fail);
       const blank = [...new Set(await page.evaluate(inPage.blanks))].filter((n) => !allow.blank?.test(n));
       if (blank.length) fail(`never filled in: ${blank.join(', ')}`);
@@ -71,10 +74,14 @@ async function details(page, fail) {
       const over = await page.evaluate(inPage.sideways);
       if (over > 0) fail(`the page scrolls sideways by ${over}px`);
       if (shots) await page.screenshot({ path: `${shots}-${scenario}-${width}.png`, fullPage: true });
-      if (scenario === 'normal') await details(page, fail);
+      if (scenario === 'normal') await details(page, fail).catch((e) => fail(e.message.split('\n')[0]));
       await page.close();
     }
-  }
+    fs.unlinkSync(file);
+  };
+  /* Four scenarios at a time. */
+  const queue = Object.entries(SCENARIOS);
+  await Promise.all([1, 2, 3, 4].map(async () => { while (queue.length) await check(queue.shift()); }));
   await browser.close();
   console.log(errors.length ? errors.join('\n') : 'NO ERRORS');
   process.exitCode = errors.length ? 1 : 0;
