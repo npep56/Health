@@ -2,8 +2,8 @@
 
 Usage (from the repository root):
     npm install --prefix test d3@7.9.0 playwright
-    python3 test/build.py [scenario]     # scenario: race_passed | no_focus | freddy_error | no_oura
-    node test/run.js [screenshot-prefix]
+    node test/run.js [screenshot-prefix]     # builds and checks every scenario
+    python3 test/build.py [scenario]         # only builds test/test.html, to open in a browser
 
 All data here is synthetic, generated relative to today. Nothing personal is stored.
 """
@@ -32,9 +32,7 @@ for i in range(70):
                              "relative_effort": random.randint(70, 110) if hard or long else random.randint(8, 30),
                              "total_calories": int(miles * 110)}})
 strava = {"activities": acts, "has_next_page": False}
-profile = {"measurement_preference": "Imperial",
-           "current_focus": {"focus_type": "TrainForEvent", "open_text": "Spring marathon",
-                             "expires_at_local": f"{today + dt.timedelta(days=60)}T23:59:59"}}
+race = [{"id": "next", "name": "Spring marathon", "date": str(today + dt.timedelta(days=60))}]
 
 # Freddy query_metrics text answer for the last 7 days
 lines = ["Health data (last 7 days):", ""]
@@ -45,7 +43,9 @@ for i in range(8):
         lines += [f"  sleep_average_hrv: {random.randint(60, 90)} ms_rmssd (Oura)",
                   f"  sleep_lowest_heart_rate: {random.randint(40, 47)} bpm (Oura)",
                   f"  sleep_total_sleep_duration: {random.randint(21000, 28000)} seconds (Oura)",
-                  f"  sleep_total_sleep_duration: {random.randint(300, 1200)} seconds (Oura)",
+                  # A nap listed after the night, with its own HRV: it must not replace the night's.
+                  "  sleep_average_hrv: 23 ms_rmssd (Oura)", "  sleep_lowest_heart_rate: 57 bpm (Oura)",
+                  f"  sleep_total_sleep_duration: {random.randint(300, 1800)} seconds (Oura)",
                   f"  daily_activity_steps: {random.randint(4000, 20000)} count (Oura)"]
         if i % 2:
             lines.append("  vo2_max_vo2_max: 52 ml_kg_min (Oura)")
@@ -53,11 +53,11 @@ for i in range(8):
               f"  daily_sleep_score: {random.randint(62, 90)} score (Oura)"]
 freddy = "\n".join(lines)
 
-# Saved history: 14 older days
+# Saved history: far longer than the Strava list, which must not turn the older days into rest days
 history = [{"date": str(today - dt.timedelta(days=i)), "readiness": random.randint(65, 90),
             "sleep_score": random.randint(62, 88), "sleep_min": random.randint(350, 470),
             "hrv": random.randint(60, 90), "lowest_hr": random.randint(40, 47),
-            "steps": random.randint(4000, 18000), "vo2max": 51 if i % 3 == 0 else None} for i in range(21, 7, -1)]
+            "steps": random.randint(4000, 18000), "vo2max": 51 if i % 3 == 0 else None} for i in range(120, 7, -1)]
 
 # Plan: three weeks around today
 plan = []
@@ -71,12 +71,15 @@ for w in (-1, 0, 1):
                      "workout": "Rest" if mi[i] is None else ("8 mi w/ 5 mi @ tempo" if i == 2 else f"{mi[i]} mi easy"),
                      "week_total": "38"})
 
-fx = {"strava_acts": strava, "strava_profile": profile, "freddy_oura": freddy, "oura_history": history, "training_plan": plan}
+fx = {"strava_acts": strava, "goal_race": race, "freddy_oura": freddy, "oura_history": history, "training_plan": plan}
 sc = sys.argv[1] if len(sys.argv) > 1 else ""
-if sc == "race_passed": profile["current_focus"]["expires_at_local"] = f"{today - dt.timedelta(days=3)}T23:59:59"
-if sc == "no_focus": profile.pop("current_focus")
+if sc == "race_passed": race[0]["date"] = str(today - dt.timedelta(days=3))
+if sc == "no_race": race.clear()
 if sc == "freddy_error": fx["freddy_oura"] = "Error: freddy needs you to sign in again."
 if sc == "no_oura": fx["freddy_oura"] = "No health data found for the last 7 days."; fx["oura_history"] = []
+if sc == "first_week": fx["oura_history"] = []
+if sc == "no_strava": strava["activities"] = []
+if sc == "no_plan": plan.clear()
 
 page = open(os.path.join(ROOT, "index.html")).read()
 tokens = ("--color-fg:#1b1d22;--color-fg-muted:#62666f;--color-bg:#fff;--color-panel:#f7f7f8;--color-border-line:#e3e4e8;"
@@ -87,6 +90,7 @@ html = f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport
 <style>:root{{{tokens}}} body{{margin:0;padding:24px;background:#fff;font:14px system-ui}}</style>
 <script src="node_modules/d3/dist/d3.min.js"></script><script src="mock.js"></script></head><body><div id="dash-root">
 {page}
-</div><script>window.__fixtures = {json.dumps(fx)};</script></body></html>"""
-open(os.path.join(HERE, "test.html"), "w").write(html)
-print("wrote test/test.html", f"({sc or 'normal'})")
+</div><script>window.__fixtures = {json.dumps(fx).replace("</", "<" + chr(92) + "/")};</script></body></html>"""
+out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "test.html")
+open(out, "w").write(html)
+print("wrote", out, f"({sc or 'normal'})")

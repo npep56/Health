@@ -1,0 +1,5 @@
+{
+  "title": "Goal race",
+  "description": "The race you are counting down to, saved with Change race on the page.",
+  "source": { "kind": "store", "path": "data/goal/races" }
+}
