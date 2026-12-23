@@ -1,6 +1,5 @@
-// Stand-in for the dashboard runtime (dash.loader / dash.calc / dash.draw / dash.data), enough to
-// run the page offline in a browser with made-up data. Not the real runtime: no live queries, no Sources panel.
-// Minimal stand-in for the dashboard runtime, enough to run the page offline.
+// Stand-in for the dashboard runtime (dash.loader / calc / draw / data / params), enough to run the page
+// offline with made-up data. Not the real runtime: no live queries, no Sources panel.
 window.__errors = [];
 window.dash = {
   colors: ['#2f6fdf', '#e07b1a', '#1d9a6c', '#8a4fd8', '#d43f7a'],
@@ -10,7 +9,7 @@ window.dash = {
   draw(name, fn) { (this._draws[name] ||= []).push(fn); },
   onData(fn) { this._on.push(fn); },
   data(id) { return this._d[id] || { status: 'missing', data: [] }; },
-  params() { return {}; }, setParams() {}, resetParams() {}, setLink() {}, refresh() {},
+  _p: {}, params() { return this._p; }, setParams(p) { Object.assign(this._p, p); window.__redraw(); }, resetParams() {}, setLink() {}, refresh() {},
 };
 window.__run = async (fixtures) => {
   const D = window.dash;
@@ -32,14 +31,17 @@ window.__run = async (fixtures) => {
     }
   }
   if (pending.length) __errors.push('calcs never ran (missing inputs): ' + pending.join(', '));
+  window.__redraw = () => {
   for (const fn of D._on) { try { fn(); } catch (e) { __errors.push('onData: ' + e.message); } }
-  const used = new Set();
   for (const el of document.querySelectorAll('[data-draw]')) {
-    const name = el.dataset.draw; used.add(name);
+    const name = el.dataset.draw; 
     const fns = D._draws[name];
     if (!fns) { __errors.push('no drawing for data-draw="' + name + '"'); continue; }
     for (const f of fns) { try { typeof f === 'function' ? f(el) : (f.update || (() => {}))(el, f.mount && f.mount(el)); } catch (e) { __errors.push('draw ' + name + ': ' + e.message); } }
   }
+  };
+  window.__redraw();
+  const used = new Set([...document.querySelectorAll('[data-draw]')].map((e) => e.dataset.draw));
   for (const n of Object.keys(D._draws)) if (!used.has(n)) __errors.push('drawing with no element: ' + n);
   const marks = [...document.querySelectorAll('[data-source]')].map((e) => e.dataset.source.split(' ')).flat();
   for (const s of new Set(marks)) if (!D._d[s]) __errors.push('mark names unknown source: ' + s);

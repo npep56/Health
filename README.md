@@ -6,20 +6,20 @@ It's built as a Claude **Data** artifact (a dashboard page on claude.ai), so it 
 
 ## What's on it
 
-- **Today's call**: this morning's Oura readiness as a ring, with a suggestion (push / train as planned / take it easy)
-- **Tiles**: sleep score, readiness, sleep hours, last night's HRV and lowest heart rate, VO₂ max, each with a status chip and a 14-day trend line
-- **Race countdown**: from your Strava training focus, with progress through an 18-week build
-- **This week's plan**: a card per day showing the plan, what Strava recorded (pace, effort), that morning's readiness / sleep score / HRV, and whether you did it, plus next week and last week
-- **Weekly run mileage** with fast-ramp weeks flagged
-- **Readiness against training load**, **how you bounce back** after hard / easy / rest days, **sleep** and **HRV / resting heart rate** charts
-- **Last 14 days** table
+- **Header**: this morning's readiness with a suggestion and today's planned workout, plus what's going well and what to keep an eye on
+- **Tiles**: sleep score, readiness, hours of sleep, overnight HRV, lowest heart rate and VO₂ max, each with its status and a 14-day trend
+- **Race countdown**, with **Change race** to pick your next one on the page
+- **This week's plan**: a card per day with the plan, what Strava recorded and that morning's readiness, sleep score and HRV, then next week and last week
+- **Weekly mileage** against the plan, with the long run and any big jump marked
+- **Trends** over 2 weeks, 6 weeks or all time: readiness against training load, sleep, HRV and resting heart rate, each with a 7-day average
+- **The morning after** hard, easy and rest days, and a **last 14 days** table
 
 ## What you need
 
 | | Why |
 |---|---|
 | A claude.ai account with Artifacts | The dashboard is a Data artifact |
-| **Strava** connector (needs a Strava subscription) | Activities and your goal race |
+| **Strava** connector (needs a Strava subscription) | Activities |
 | **Freddy - Oura** custom connector (`https://freddy.coach/mcp`) | Oura readiness, sleep, HRV, steps, VO₂ max. Freddy's free plan serves the last 7 days |
 | Your training plan as a CSV (optional) | The plan section. A screenshot works too: Claude can type it up |
 
@@ -59,41 +59,28 @@ One row per day. See [`samples/training_plan.example.csv`](samples/training_plan
 
 ## Make it yours
 
-Everything tunable is at the top of script 2 in `index.html`:
+Every cutoff is in one object, `T`, at the top of the first script in `index.html`: score bands (Oura's own), sleep hours, how far HRV and heart rate may drift from your usual, what counts as a hard day, a big mileage jump, a done workout, and the length of your build. The words and colors on the page read from it, so they stay in step.
 
-```js
-const T = { readyGood: 85, readyWarn: 70, sleepGood: 7.5, sleepWarn: 6.5, hard: 60, ramp: 15, blockWeeks: 18 };
-```
-
-- `readyGood` / `readyWarn`: readiness and sleep-score cutoffs for green and red
-- `sleepGood` / `sleepWarn`: sleep-hour cutoffs
-- `hard`: Strava relative effort that counts as a hard day
-- `ramp`: weekly mileage jump (%) that turns a bar amber
-- `blockWeeks`: length of your build, for the countdown bar
-
-Every place on the page that mentions a threshold reads it from here, so the words and colors stay in step.
+Rename the `<h1>` in `index.html` and the title in `datasets/_dash_meta.json`. Set your race with **Change race** on the page.
 
 ## How the page is put together
 
-`index.html` has three scripts:
-
-1. **Sources and numbers**: loaders turn each connector's answer into rows (Freddy answers in plain text, which is parsed here); calcs work out every figure (`oura_all` joins saved history with live Freddy data, then `nightly`, `daily`, `kpis`, `plan_days`, `weekly`, `recovery`, `race`). Readers can see each formula in the dashboard's Sources panel.
-2. **Thresholds, status rules and chart helpers** (`window.HB`).
-3. **Drawings**: one `dash.draw` per `data-draw` element. Text you can read without data lives in the HTML; scripts only fill the marked elements.
+1. **Script 1, numbers**: loaders turn each source into rows (Freddy answers in plain text, parsed here), and calcs work out every figure. `oura_all` joins saved and live Oura days, and `daily` joins them with Strava. Everything else comes from those two. The dashboard's Sources panel shows readers each formula.
+2. **Script 2, drawing**: status rules, words, plan cards and charts. Text you can read without data lives in the HTML.
 
 ## Test it offline
 
-`test/` runs the page in a headless browser with **made-up data** and a stand-in for the dashboard runtime, at desktop and phone width:
+`test/` runs the page in a headless browser with **made-up data**, at desktop, chat and phone width:
 
 ```bash
 npm install --prefix test d3@7.9.0 playwright
 ```
 
 ```bash
-python3 test/build.py && node test/run.js
+node test/run.js
 ```
 
-It prints `NO ERRORS`, or lists script errors, drawings that never filled in, and sideways scrolling. Scenarios: `python3 test/build.py race_passed` (also `no_focus`, `freddy_error`, `no_oura`). `node test/run.js shot` saves screenshots.
+It runs every scenario (first week, no race, race passed, no plan, no Strava, no Oura, Freddy failing), uses the controls, and prints `NO ERRORS` or what is wrong. `node test/run.js shot` also saves screenshots. `python3 test/build.py` only builds `test/test.html`, to open in a browser.
 
 ## Privacy
 
