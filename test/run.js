@@ -29,7 +29,7 @@ const inPage = {
 };
 
 /* The numbers that have been wrong before, and the controls. */
-async function details(page, fail) {
+async function details(page, fail, touch) {
   const facts = await page.evaluate(() => {
     const rows = (id) => dash.data(id).data, daily = rows('daily'), oldest = window.__fixtures.strava_acts.activities.map((a) => a.start_local.slice(0, 10)).sort()[0];
     return { nap: rows('freddy_oura').some((r) => r.hrv === 23 || r.lowest_hr === 57), early: daily[0].date <= oldest, last: daily.at(-1).date, rows: daily.length };
@@ -43,6 +43,16 @@ async function details(page, fail) {
   for (const name of ['load', 'sleep', 'heart', 'weekly']) {
     await page.locator(`[data-draw=${name}] svg`).hover({ position: { x: 200, y: 80 } });
     if (!await page.locator(`[data-draw=${name}] .hb-tip`).isVisible()) fail(`${name} has no tooltip`);
+  }
+  const tip = page.locator('[data-draw=weekly] .hb-tip'), bars = page.locator('[data-draw=weekly] svg'), spot = { x: 60, y: 120 };
+  await bars.hover({ position: spot }); await bars.click({ position: spot });
+  if (await tip.isVisible()) fail('a click does not close the tooltip');
+  if (touch) {
+    const tap = async (what, how) => { await bars.tap({ position: spot }); if (!await tip.isVisible()) fail('a tap does not open the tooltip'); await what(); if (await tip.isVisible()) fail(`the tooltip stays open after a tap on ${how}`); };
+    await page.locator('#mileage h2').tap();
+    await tap(() => tip.tap(), 'the box');
+    await tap(() => bars.tap({ position: spot }), 'the same bar');
+    await tap(() => page.locator('#mileage h2').tap(), 'something else');
   }
   await page.click('#change-race summary');
   await page.waitForFunction(() => document.querySelector('#race-name').value === 'Spring marathon', null, { timeout: 2000 }).catch(() => fail('Change race does not start from the saved race'));
@@ -63,7 +73,7 @@ async function details(page, fail) {
     execFileSync('python3', [path.join(__dirname, 'build.py'), scenario, file]);
     for (const width of [1200, 720, 380]) {
       const fail = (message) => errors.push(`${scenario} at ${width}px: ${message}`);
-      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width < 700 });
       page.setDefaultTimeout(4000);
       page.on('pageerror', (e) => fail(`the script stopped: ${e.message}`));
       await page.goto('file://' + file);
@@ -74,7 +84,7 @@ async function details(page, fail) {
       const over = await page.evaluate(inPage.sideways);
       if (over > 0) fail(`the page scrolls sideways by ${over}px`);
       if (shots) await page.screenshot({ path: `${shots}-${scenario}-${width}.png`, fullPage: true });
-      if (scenario === 'normal') await details(page, fail).catch((e) => fail(e.message.split('\n')[0]));
+      if (scenario === 'normal') await details(page, fail, width < 700).catch((e) => fail(e.message.split('\n')[0]));
       await page.close();
     }
     fs.unlinkSync(file);

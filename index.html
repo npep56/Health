@@ -114,7 +114,8 @@
 .hb-chart svg, .hb-spark svg, .hb-ring svg { display: block; overflow: visible; }
 .hb-chart text { font: 12px var(--font-anthropic-sans); fill: var(--cds-text-secondary); }
 .hb-chart text.strong { fill: var(--color-fg); font-weight: var(--medium); }
-.hb-tip { position: absolute; z-index: 2; pointer-events: none; min-width: 170px; max-width: 250px; padding: 9px 12px; border-radius: 10px; font-size: 13px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); }
+.hb-tip { position: absolute; z-index: 2; pointer-events: none; cursor: pointer; min-width: 170px; max-width: 250px; padding: 9px 12px; border-radius: 10px; font-size: 13px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); }
+.hb-tip.touch { pointer-events: auto; }
 .hb-tip div { display: flex; align-items: center; gap: 7px; }
 .hb-tip div span { color: var(--cds-text-secondary); }
 .hb-tip div b { margin-left: auto; padding-left: 12px; }
@@ -662,14 +663,23 @@ dash.calc('race', {
   /* Empties a chart's box and says why it is empty, or returns its rows. */
   const chartRows = (el, id, rows) => { el.replaceChildren(...failed(id)); if (!rows.length && dash.data(id).status === 'ok') el.append(make('p', 'hb-soft', 'No data yet.')); return rows; };
   const svgIn = (el, height, label) => d3.select(el).append('svg').attr('width', el.clientWidth).attr('height', height).attr('role', 'img').attr('aria-label', label);
-  /* One tooltip and one highlight per chart: finds the band under the pointer. */
+  /* The open tooltip closes on a tap anywhere outside its chart. */
+  let open = null;
+  document.addEventListener('pointerdown', (event) => { if (open && !open.el.contains(event.target)) open.hide(); });
+  /* One tooltip and one highlight per chart, for the band under the pointer. A click or tap on that band or on the box closes it. */
   const pointAt = (el, svg, rows, x, height, title, lines) => {
     const tip = make('div', 'hb-tip'); tip.hidden = true; el.append(tip);
     const band = svg.insert('rect', ':first-child').attr('width', x.step()).attr('height', height).attr('rx', 4).style('fill', 'var(--cds-chart-grid)').style('visibility', 'hidden');
-    const hide = () => { tip.hidden = true; band.style('visibility', 'hidden'); };
+    let shown = null, closed = null;
+    const hide = () => { tip.hidden = true; band.style('visibility', 'hidden'); shown = open = null; };
+    tip.addEventListener('pointerdown', () => { closed = shown; hide(); });
     svg.on('pointermove pointerdown', (event) => {
       const [px, py] = d3.pointer(event), i = Math.floor((px - x.range()[0]) / x.step()), r = rows[i];
       if (!r) return hide();
+      if (event.type === 'pointerdown') { closed = shown === i ? i : null; if (closed != null) return hide(); }
+      if (closed === i) return;
+      closed = null; shown = i; open = { el, hide };
+      tip.classList.toggle('touch', event.pointerType !== 'mouse');
       const left = x.range()[0] + i * x.step();
       band.attr('x', left).style('visibility', 'visible');
       tip.replaceChildren(make('b', '', title(r)), ...lines(r).filter(Boolean).map(([name, value, status]) => make('div', '', status == null ? null : make('i', `hb-dot ${status}`), make('span', '', name), make('b', '', String(value ?? '—')))));
